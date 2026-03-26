@@ -1,0 +1,10 @@
+services:
+  chatbot:
+    type: web
+    name: chatbot-service
+    env: node
+    plan: free
+    region: oregon
+    src: ./path/to/your/chatbot/src
+    buildCommand: npm install
+    startCommand: npm start
