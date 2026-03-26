@@ -1,1 +1,29 @@
-from flask import Flask, request, jsonify\nimport re\n\napp = Flask(__name__)\n\n# Load Q&A from markdown file\ndef load_qa_from_md(file_path):\n    questions_answers = {}\n    with open(file_path, 'r') as file:\n        content = file.read()\n        # Simple regex to find Q&A pairs\n        qa_pairs = re.findall('## (.*?)\n(.*?)\n', content, re.DOTALL)\n        for question, answer in qa_pairs:\n            questions_answers[question.strip()] = answer.strip()\n    return questions_answers\n\n# Initialize Q&A data\nqa_data = load_qa_from_md('accueil_saisonniers.md')\n\n@app.route('/ask', methods=['POST'])\ndef ask_question():\n    user_question = request.json.get('question')\n    answer = qa_data.get(user_question, 'Sorry, I do not understand that question.')\n    return jsonify({'answer': answer})\n\nif __name__ == '__main__':\n    app.run(debug=True)
+from flask import Flask, render_template, request, jsonify
+import logging
+
+app = Flask(__name__)
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+@app.route('/chat', methods=['POST'])
+def chat():
+    try:
+        user_input = request.json['message']
+        # Process the message and generate a response
+        response = generate_response(user_input)
+        return jsonify({'response': response})
+    except Exception as e:
+        logging.error(f"Error in chat endpoint: {e}")
+        return jsonify({'error': 'An error occurred while processing your request.'}), 500
+
+def generate_response(message):
+    # Placeholder for chatbot logic
+    return f'You said: {message}'
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0')
